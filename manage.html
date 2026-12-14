@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manage Your Booking | Billy Fix My Hair</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Banner / Navigation -->
+    <header class="banner">
+      <a href="index.html" class="brand">
+        <img src="imgs/transparent.png" alt="Billy Fix My Hair Logo" class="banner-logo" />
+        <h1 class="site-title">billyfixmyhair</h1>
+      </a>
+
+      <nav class="nav">
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="booking.html">Book</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="admin.html">Admin</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="confirmation-container">
+      <div class="confirmation-card" id="manage"><p class="subtitle">Loading your booking...</p></div>
+    </main>
+
+    <footer class="footer">
+      <div class="upper-footer">
+        <div class="footer-section">
+          <h3>Contact Us</h3>
+          <p>Email: info@billyfixmyhair.com</p>
+          <p>
+            Mobile/Viber/WhatsApp: <br />
+            +63 917 868 6568
+          </p>
+        </div>
+
+        <div class="footer-section">
+          <h3>Location</h3>
+          <p>Studio fix by Alex Carbonell</p>
+          <p>Level 4, Phase I Greenbelt 5, Makati City</p>
+        </div>
+
+        <div class="footer-section">
+          <h3>Follow Us</h3>
+          <ul class="social-links">
+            <li><a href="https://www.facebook.com/billyfixmyhair">Facebook</a></li>
+            <li><a href="https://www.instagram.com/billyfixmyhair">Instagram</a></li>
+            <li><a href="https://www.tiktok.com/@billyfixmyhair">Tiktok</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="lower-footer">
+        <p>&copy; <span id="yr">2026</span> Billy Fix My Hair. All rights reserved. &middot; <a href="privacy.html">Privacy Notice</a></p>
+      </div>
+    </footer>
+    <script src="app.js"></script>
+    <script>
+
+      const ref = new URLSearchParams(location.search).get("ref") || "";
+      const box = document.getElementById("manage");
+      const TIMES = ["10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00"];
+      let current = null;
+
+      function details(b) {
+        return `<div class="booking-details">
+          <div class="detail-row"><span class="label">Reference ID</span><span class="value">#${pad(b.id, 5)}</span></div>
+          <div class="detail-row"><span class="label">Service</span><span class="value">${esc(b.service)}</span></div>
+          <div class="detail-row"><span class="label">Date</span><span class="value">${fmtDate(b.date)}</span></div>
+          <div class="detail-row"><span class="label">Time</span><span class="value">${fmtTime(b.time)}</span></div>
+          <div class="detail-row"><span class="label">Name</span><span class="value">${esc(b.name)}</span></div>
+        </div>`;
+      }
+
+      function notFound() {
+        box.innerHTML = `
+          <div class="status-icon error">&#9888;</div>
+          <h1>Booking Not Found</h1>
+          <p class="subtitle">This booking may have already been cancelled, or the link is incomplete.</p>
+          <div class="confirmation-actions"><a href="booking.html" class="btn-primary">Book an Appointment</a></div>`;
+      }
+
+      function alertHtml(msg) { return msg ? `<div class="feedback-alert error manage-alert" role="alert">${esc(msg)}</div>` : ""; }
+
+      function renderMain(msg) {
+        const b = current.booking;
+        box.innerHTML = `
+          <h1>Your Appointment</h1>
+          ${alertHtml(msg)}
+          ${details(b)}
+          ${current.canChange ? `
+            <div class="confirmation-actions">
+              <a role="button" tabindex="0" id="btn-resched" class="btn-primary">Reschedule</a>
+              <a role="button" tabindex="0" id="btn-cancel" class="btn-danger">Cancel appointment</a>
+            </div>` : `
+            <p class="manage-note">Online changes close 24 hours before your appointment. To make a change, please call or message us at <strong>+63 917 868 6568</strong>.</p>
+            <div class="confirmation-actions"><a href="index.html" class="btn-primary">Back to Home</a></div>`}`;
+        if (!current.canChange) return;
+        const act = (id, fn) => { const el = document.getElementById(id); el.addEventListener("click", fn); el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } }); };
+        act("btn-resched", renderReschedule);
+        act("btn-cancel", doCancel);
+      }
+
+      async function doCancel() {
+        if (!confirm("Cancel this appointment? This cannot be undone.")) return;
+        const r = await api("/api/manage", { method: "POST", body: { ref, action: "cancel" } });
+        if (r.ok) {
+          box.innerHTML = `
+            <div class="status-icon">&#10004;</div>
+            <h1>Appointment Cancelled</h1>
+            <p class="subtitle">Your appointment has been cancelled. We've sent you a confirmation email.</p>
+            <div class="confirmation-actions">
+              <a href="booking.html" class="btn-primary">Book Again</a>
+              <a href="index.html" class="btn-secondary">Back to Home</a>
+            </div>`;
+        } else renderMain(r.data.error || "Could not cancel. Please try again.");
+      }
+
+      function renderReschedule(msg) {
+        const b = current.booking;
+        box.innerHTML = `
+          <h1>Reschedule</h1>
+          <p class="subtitle">Currently: <strong>${fmtDate(b.date)}, ${fmtTime(b.time)}</strong></p>
+          ${alertHtml(typeof msg === "string" ? msg : "")}
+          <form class="booking-form" id="resched-form" novalidate>
+            <div class="field-row">
+              <div class="field"><label for="r-date">New date</label><input type="date" id="r-date" required /></div>
+              <div class="field"><label for="r-time">New time</label>
+                <select id="r-time" required><option value="">Choose a time</option>${TIMES.map(t => `<option value="${t}">${fmtTime(t)}</option>`).join("")}</select>
+              </div>
+            </div>
+            <div class="confirmation-actions">
+              <button type="submit" class="button" id="r-save">Save new time</button>
+            </div>
+            <div class="confirmation-actions" style="margin-top:14px"><a role="button" tabindex="0" id="r-back" class="btn-secondary">Back</a></div>
+          </form>`;
+        const dateEl = document.getElementById("r-date"), timeEl = document.getElementById("r-time");
+        const t = new Date();
+        dateEl.min = t.getFullYear() + "-" + pad(t.getMonth() + 1, 2) + "-" + pad(t.getDate(), 2);
+
+        function label(taken, past) {
+          [...timeEl.options].forEach(o => {
+            if (!o.value) return;
+            const tk = (taken || []).includes(o.value), ps = (past || []).includes(o.value);
+            o.textContent = fmtTime(o.value) + (tk ? " (booked)" : ps ? " (passed)" : "");
+            o.disabled = tk || ps;
+            if (o.disabled && o.selected) timeEl.value = "";
+          });
+        }
+        async function refresh() {
+          if (!dateEl.value) return label([], []);
+          const r = await api("/api/availability?date=" + encodeURIComponent(dateEl.value));
+          label(r.ok ? r.data.taken : [], r.ok ? r.data.past : []);
+        }
+        dateEl.addEventListener("change", refresh);
+
+        const back = document.getElementById("r-back");
+        back.addEventListener("click", () => renderMain());
+        back.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); renderMain(); } });
+
+        document.getElementById("resched-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!dateEl.value || !timeEl.value) return renderReschedule("Please choose a new date and time.");
+          const saveBtn = document.getElementById("r-save");
+          saveBtn.disabled = true; saveBtn.textContent = "Saving...";
+          const r = await api("/api/manage", { method: "POST", body: { ref, action: "reschedule", date: dateEl.value, time: timeEl.value } });
+          if (r.ok) {
+            const fresh = await api("/api/booking?ref=" + encodeURIComponent(ref));
+            if (fresh.ok) current = fresh.data;
+            box.innerHTML = `
+              <div class="status-icon">&#10004;</div>
+              <h1>Appointment Updated</h1>
+              <p class="subtitle">Your appointment has been moved. We've sent you a confirmation email.</p>
+              ${details(current.booking)}
+              <div class="confirmation-actions">
+                <a href="index.html" class="btn-primary">Back to Home</a>
+                <a href="manage.html?ref=${encodeURIComponent(ref)}" class="btn-secondary">Manage again</a>
+              </div>`;
+          } else {
+            saveBtn.disabled = false; saveBtn.textContent = "Save new time";
+            const keepDate = dateEl.value;
+            renderReschedule(r.data.error || "Could not reschedule. Please try again.");
+            document.getElementById("r-date").value = keepDate;
+            if (r.status === 409) document.getElementById("r-date").dispatchEvent(new Event("change"));
+          }
+        });
+      }
+
+      (async () => {
+        if (!/^[0-9a-f]{32}$/.test(ref)) return notFound();
+        const r = await api("/api/booking?ref=" + encodeURIComponent(ref));
+        if (!r.ok) return notFound();
+        current = r.data;
+        renderMain();
+      })();
+
+    </script>
+  </body>
+</html>

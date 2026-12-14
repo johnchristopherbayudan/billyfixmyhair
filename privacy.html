@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Notice | Billy Fix My Hair</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Banner / Navigation -->
+    <header class="banner">
+      <a href="index.html" class="brand">
+        <img src="imgs/transparent.png" alt="Billy Fix My Hair Logo" class="banner-logo" />
+        <h1 class="site-title">billyfixmyhair</h1>
+      </a>
+
+      <nav class="nav">
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="booking.html">Book</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="admin.html">Admin</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="content booking">
+      <h1>Privacy Notice</h1>
+      <div class="booking-form" style="max-width:760px;line-height:1.6">
+        <p><strong>Last updated:</strong> <span id="updated"></span></p>
+        <p>Billy Fix My Hair (&ldquo;we&rdquo;) respects your privacy and handles personal information in line with the Philippine Data Privacy Act of 2012 (Republic Act No. 10173).</p>
+
+        <h3>What we collect</h3>
+        <p>When you book an appointment: your name, email, mobile number, chosen service, date and time, and any notes you add. When you send feedback: your name, email, your message and, for reviews, a rating.</p>
+
+        <h3>Why we collect it</h3>
+        <p>We use your details to schedule and confirm your appointment, contact you about it, respond to complaints, and (for reviews) show your first name or full name, rating and message on our website. Your email and phone are never shown publicly.</p>
+
+        <h3>Who can see it</h3>
+        <p>Only the salon staff. Your information is stored with our database provider and, if email is enabled, sent through our email provider so that confirmation emails can be delivered. We do not sell your information.</p>
+
+        <h3>How long we keep it</h3>
+        <p>We keep booking records only as long as needed to serve you and for our business records. You can ask us to delete your information at any time.</p>
+
+        <h3>Your rights</h3>
+        <p>You may ask to see, correct or delete your personal information, or withdraw your consent, by emailing <a href="mailto:info@billyfixmyhair.com">info@billyfixmyhair.com</a> or messaging +63 917 868 6568.</p>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="upper-footer">
+        <div class="footer-section">
+          <h3>Contact Us</h3>
+          <p>Email: info@billyfixmyhair.com</p>
+          <p>
+            Mobile/Viber/WhatsApp: <br />
+            +63 917 868 6568
+          </p>
+        </div>
+
+        <div class="footer-section">
+          <h3>Location</h3>
+          <p>Studio fix by Alex Carbonell</p>
+          <p>Level 4, Phase I Greenbelt 5, Makati City</p>
+        </div>
+
+        <div class="footer-section">
+          <h3>Follow Us</h3>
+          <ul class="social-links">
+            <li><a href="https://www.facebook.com/billyfixmyhair">Facebook</a></li>
+            <li><a href="https://www.instagram.com/billyfixmyhair">Instagram</a></li>
+            <li><a href="https://www.tiktok.com/@billyfixmyhair">Tiktok</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="lower-footer">
+        <p>&copy; <span id="yr">2026</span> Billy Fix My Hair. All rights reserved. &middot; <a href="privacy.html">Privacy Notice</a></p>
+      </div>
+    </footer>
+    <script src="app.js"></script>
+    <script>
+
+      document.getElementById("updated").textContent = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
+    </script>
+  </body>
+</html>

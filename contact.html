@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact & Reviews | Billy Fix My Hair</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Banner / Navigation -->
+    <header class="banner">
+      <a href="index.html" class="brand">
+        <img src="imgs/transparent.png" alt="Billy Fix My Hair Logo" class="banner-logo" />
+        <h1 class="site-title">billyfixmyhair</h1>
+      </a>
+
+      <nav class="nav">
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="booking.html">Book</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="admin.html">Admin</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="content booking contact-page">
+      <h1>Contact Us &amp; Customer Feedback</h1>
+      <p>Share a review of your visit or let us know if you have a concern or complaint.</p>
+
+      <div id="fb-alert" class="feedback-alert" style="display:none" role="alert"></div>
+
+      <form id="fb-form" class="booking-form" novalidate>
+        <div class="field">
+          <label for="fb-name">Full name</label>
+          <input type="text" id="fb-name" name="name" required maxlength="100" autocomplete="name" />
+        </div>
+
+        <div class="field">
+          <label for="fb-email">Email</label>
+          <input type="email" id="fb-email" name="email" required maxlength="150" autocomplete="email" />
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="fb-type">Feedback Type</label>
+            <select id="fb-type" name="type" required>
+              <option value="Review">Post a Review</option>
+              <option value="Complaint">File a Complaint</option>
+            </select>
+          </div>
+
+          <div class="field" id="rating-field">
+            <label for="fb-rating">Rating</label>
+            <select id="fb-rating" name="rating">
+              <option value="5">★★★★★ (5/5)</option>
+              <option value="4">★★★★☆ (4/5)</option>
+              <option value="3">★★★☆☆ (3/5)</option>
+              <option value="2">★★☆☆☆ (2/5)</option>
+              <option value="1">★☆☆☆☆ (1/5)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fb-message">Your Review or Complaint</label>
+          <textarea id="fb-message" name="message" rows="4" required maxlength="2000" placeholder="Tell us about your experience..."></textarea>
+        </div>
+
+        <div class="field">
+          <label class="consent-label">
+            <input type="checkbox" id="consent" name="consent" required />
+            <span>I agree to the <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a> and allow Billy Fix My Hair to use my details for this purpose.</span>
+          </label>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="website">Leave this field empty</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off" /></div>
+
+        <button type="submit" class="button" id="fb-btn">Submit Feedback</button>
+      </form>
+
+      <p class="review-note" style="margin-top:12px;max-width:560px;font-size:0.9rem;opacity:.85">
+        Reviews are shown publicly with your name and rating (never your email). Complaints are only seen by the salon.
+      </p>
+
+      <section class="reviews-section">
+        <h2>What Our Clients Say</h2>
+        <div id="reviews"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="upper-footer">
+        <div class="footer-section">
+          <h3>Contact Us</h3>
+          <p>Email: info@billyfixmyhair.com</p>
+          <p>
+            Mobile/Viber/WhatsApp: <br />
+            +63 917 868 6568
+          </p>
+        </div>
+
+        <div class="footer-section">
+          <h3>Location</h3>
+          <p>Studio fix by Alex Carbonell</p>
+          <p>Level 4, Phase I Greenbelt 5, Makati City</p>
+        </div>
+
+        <div class="footer-section">
+          <h3>Follow Us</h3>
+          <ul class="social-links">
+            <li><a href="https://www.facebook.com/billyfixmyhair">Facebook</a></li>
+            <li><a href="https://www.instagram.com/billyfixmyhair">Instagram</a></li>
+            <li><a href="https://www.tiktok.com/@billyfixmyhair">Tiktok</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="lower-footer">
+        <p>&copy; <span id="yr">2026</span> Billy Fix My Hair. All rights reserved. &middot; <a href="privacy.html">Privacy Notice</a></p>
+      </div>
+    </footer>
+    <script src="app.js"></script>
+    <script>
+
+      const typeSelect = document.getElementById("fb-type");
+      const ratingField = document.getElementById("rating-field");
+      const alertBox = document.getElementById("fb-alert");
+      const fbBtn = document.getElementById("fb-btn");
+
+      typeSelect.addEventListener("change", () => {
+        ratingField.style.display = typeSelect.value === "Complaint" ? "none" : "block";
+      });
+
+      function showAlert(kind, msg) {
+        alertBox.className = "feedback-alert " + kind;
+        alertBox.textContent = msg;
+        alertBox.style.display = "block";
+        alertBox.scrollIntoView({ block: "center" });
+      }
+
+      async function renderReviews() {
+        const box = document.getElementById("reviews");
+        const r = await api("/api/reviews");
+        const reviews = r.ok ? r.data.reviews : [];
+        if (!reviews.length) {
+          box.innerHTML = '<p class="no-reviews">No reviews posted yet. Be the first to share your experience!</p>';
+          return;
+        }
+        box.innerHTML = '<div class="reviews-grid">' + reviews.map(rv => {
+          const stars = Math.max(1, Math.min(5, parseInt(rv.rating || 5, 10)));
+          return `<article class="review-card">
+            <div class="review-header">
+              <strong>${esc(rv.name)}</strong>
+              <span class="review-stars">${"★".repeat(stars) + "☆".repeat(5 - stars)}</span>
+            </div>
+            <p class="review-body">${escBr(rv.message)}</p>
+            <span class="review-date">${fmtShort(rv.created_at)}</span>
+          </article>`;
+        }).join("") + "</div>";
+      }
+
+      document.getElementById("fb-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const g = id => document.getElementById(id).value.trim();
+        const type = g("fb-type");
+        const payload = {
+          name: g("fb-name"), email: g("fb-email"), type,
+          rating: type === "Review" ? g("fb-rating") : null,
+          message: g("fb-message"),
+          consent: document.getElementById("consent").checked,
+          website: g("website")
+        };
+        if (!payload.name || !validEmail(payload.email) || !payload.message) {
+          return showAlert("error", "Please complete all required fields with a valid email before submitting.");
+        }
+        if (!payload.consent) return showAlert("error", "Please agree to the Privacy Notice to continue.");
+
+        fbBtn.disabled = true; fbBtn.textContent = "Submitting...";
+        const r = await api("/api/feedback", { method: "POST", body: payload });
+        fbBtn.disabled = false; fbBtn.textContent = "Submit Feedback";
+        if (!r.ok) return showAlert("error", r.data.error || "Could not save your feedback. Please try again.");
+        e.target.reset();
+        ratingField.style.display = "block";
+        showAlert("ok", "Thank you! Your " + type.toLowerCase() + " has been submitted.");
+        renderReviews();
+      });
+
+      renderReviews();
+
+    </script>
+  </body>
+</html>

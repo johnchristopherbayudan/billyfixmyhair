@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard | Billy Fix My Hair</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Banner / Navigation -->
+    <header class="banner">
+      <a href="index.html" class="brand">
+        <img src="imgs/transparent.png" alt="Billy Fix My Hair Logo" class="banner-logo" />
+        <h1 class="site-title">billyfixmyhair</h1>
+      </a>
+
+      <nav class="nav">
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="booking.html">Book</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="admin.html">Admin</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="content booking admin-page" id="admin-root"><p>Loading...</p></main>
+
+    <footer class="footer">
+      <div class="upper-footer">
+        <div class="footer-section">
+          <h3>Contact Us</h3>
+          <p>Email: info@billyfixmyhair.com</p>
+          <p>
+            Mobile/Viber/WhatsApp: <br />
+            +63 917 868 6568
+          </p>
+        </div>
+
+        <div class="footer-section">
+          <h3>Location</h3>
+          <p>Studio fix by Alex Carbonell</p>
+          <p>Level 4, Phase I Greenbelt 5, Makati City</p>
+        </div>
+
+        <div class="footer-section">
+          <h3>Follow Us</h3>
+          <ul class="social-links">
+            <li><a href="https://www.facebook.com/billyfixmyhair">Facebook</a></li>
+            <li><a href="https://www.instagram.com/billyfixmyhair">Instagram</a></li>
+            <li><a href="https://www.tiktok.com/@billyfixmyhair">Tiktok</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="lower-footer">
+        <p>&copy; <span id="yr">2026</span> Billy Fix My Hair. All rights reserved. &middot; <a href="privacy.html">Privacy Notice</a></p>
+      </div>
+    </footer>
+    <script src="app.js"></script>
+    <script>
+
+      const root = document.getElementById("admin-root");
+
+      function renderLogin(error) {
+        root.innerHTML = `
+          <h1>Staff Login</h1>
+          <p>Enter the admin password to view appointments and customer complaints.</p>
+          ${error ? `<div class="feedback-alert error" role="alert">${esc(error)}</div>` : ""}
+          <form class="booking-form" id="login-form">
+            <div class="field">
+              <label for="admin_pass">Admin Password</label>
+              <input type="password" id="admin_pass" required autocomplete="current-password" />
+            </div>
+            <button type="submit" class="button">Log In</button>
+          </form>`;
+        document.getElementById("login-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const r = await api("/api/admin/login", { method: "POST", body: { password: document.getElementById("admin_pass").value } });
+          if (r.ok) loadDashboard();
+          else renderLogin(r.data.error || "Login failed.");
+        });
+      }
+
+      async function loadDashboard() {
+        const r = await api("/api/admin/data");
+        if (r.status === 401) return renderLogin();
+        if (!r.ok) { root.innerHTML = `<h1>Admin Dashboard</h1><div class="feedback-alert error">${esc(r.data.error || "Could not load data.")}</div>`; return; }
+        renderDashboard(r.data.bookings, r.data.feedback);
+      }
+
+      function renderDashboard(bookings, feedbacks) {
+        const bRows = bookings.length ? bookings.map(b => `
+          <tr>
+            <td>#${pad(b.id, 4)}</td>
+            <td>${esc(b.name)}</td>
+            <td>${esc(b.service)}</td>
+            <td>${esc(b.date + " " + b.time)}</td>
+            <td>${esc(b.phone)}<br><small>${esc(b.email)}</small></td>
+            <td>${esc(b.notes || "—")}</td>
+            <td><button type="button" class="btn-danger-sm" data-del="booking" data-id="${b.id}">Delete</button></td>
+          </tr>`).join("") : '<tr><td colspan="7">No appointments yet.</td></tr>';
+
+        const fRows = feedbacks.length ? feedbacks.map(f => `
+          <tr>
+            <td><span class="badge ${f.type === "Complaint" ? "badge-complaint" : "badge-review"}">${esc(f.type)}</span></td>
+            <td>${esc(f.name)}<br><small>${esc(f.email)}</small></td>
+            <td>${f.rating ? "★".repeat(f.rating) : "—"}</td>
+            <td>${escBr(f.message)}</td>
+            <td>${new Date(f.created_at).toLocaleString("en-US", { month: "short", day: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false })}</td>
+            <td><button type="button" class="btn-danger-sm" data-del="feedback" data-id="${f.id}">Delete</button></td>
+          </tr>`).join("") : '<tr><td colspan="6">No feedback submitted yet.</td></tr>';
+
+        root.innerHTML = `
+          <div class="admin-topbar">
+            <h1>Admin Dashboard</h1>
+            <a href="#" id="logout" class="btn-secondary admin-logout">Log Out</a>
+          </div>
+
+          <section class="admin-section">
+            <h2>Appointments (${bookings.length})</h2>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Client</th><th>Service</th><th>Date &amp; Time</th><th>Contact</th><th>Notes</th><th>Action</th></tr></thead>
+                <tbody>${bRows}</tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="admin-section">
+            <h2>Reviews &amp; Complaints (${feedbacks.length})</h2>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>Type</th><th>Client</th><th>Rating</th><th>Message</th><th>Submitted</th><th>Action</th></tr></thead>
+                <tbody>${fRows}</tbody>
+              </table>
+            </div>
+          </section>`;
+
+        document.getElementById("logout").addEventListener("click", async (e) => {
+          e.preventDefault();
+          await api("/api/admin/logout", { method: "POST" });
+          renderLogin();
+        });
+        root.querySelectorAll("[data-del]").forEach(btn => btn.addEventListener("click", async () => {
+          const type = btn.dataset.del;
+          if (!confirm(type === "booking" ? "Delete this booking?" : "Delete this entry?")) return;
+          const r = await api("/api/admin/delete", { method: "POST", body: { type, id: Number(btn.dataset.id) } });
+          if (r.status === 401) return renderLogin("Your session expired. Please log in again.");
+          loadDashboard();
+        }));
+      }
+
+      loadDashboard();
+
+    </script>
+  </body>
+</html>

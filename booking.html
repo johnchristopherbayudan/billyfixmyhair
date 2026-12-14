@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book an Appointment | Billy Fix My Hair</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Banner / Navigation -->
+    <header class="banner">
+      <a href="index.html" class="brand">
+        <img src="imgs/transparent.png" alt="Billy Fix My Hair Logo" class="banner-logo" />
+        <h1 class="site-title">billyfixmyhair</h1>
+      </a>
+
+      <nav class="nav">
+        <ul class="nav-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="gallery.html">Gallery</a></li>
+          <li><a href="booking.html">Book</a></li>
+          <li><a href="contact.html">Contact</a></li>
+          <li><a href="admin.html">Admin</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="content booking">
+      <h1>Book an Appointment</h1>
+      <p>Fill in your details and we'll confirm your slot by email or message.</p>
+
+      <div id="booking-error" class="feedback-alert error" style="display:none" role="alert"></div>
+
+      <form id="booking-form" class="booking-form" novalidate>
+        <div class="field">
+          <label for="name">Full name</label>
+          <input type="text" id="name" name="name" required maxlength="100" autocomplete="name" />
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required maxlength="150" autocomplete="email" />
+        </div>
+
+        <div class="field">
+          <label for="phone">Mobile / Viber / WhatsApp</label>
+          <input type="tel" id="phone" name="phone" required maxlength="40" autocomplete="tel" placeholder="(+63) 000 000 0000" />
+        </div>
+
+        <div class="field">
+          <label for="service">Service</label>
+          <select id="service" name="service" required>
+            <option value="">Choose a service</option>
+              <option value="Haircut">Haircut</option>
+              <option value="Hair color">Hair color</option>
+              <option value="Rebond / Straightening">Rebond / Straightening</option>
+              <option value="Keratin treatment">Keratin treatment</option>
+              <option value="Hair spa">Hair spa</option>
+              <option value="Styling">Styling</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" required />
+          </div>
+          <div class="field">
+            <label for="time">Time</label>
+            <select id="time" name="time" required>
+              <option value="">Choose a time</option>
+              <option value="10:00">10:00</option>
+              <option value="11:00">11:00</option>
+              <option value="12:00">12:00</option>
+              <option value="13:00">13:00</option>
+              <option value="14:00">14:00</option>
+              <option value="15:00">15:00</option>
+              <option value="16:00">16:00</option>
+              <option value="17:00">17:00</option>
+              <option value="18:00">18:00</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="notes">Notes (optional)</label>
+          <textarea id="notes" name="notes" rows="3" maxlength="500"></textarea>
+        </div>
+
+        <div class="field">
+          <label class="consent-label">
+            <input type="checkbox" id="consent" name="consent" required />
+            <span>I agree to the <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a> and allow Billy Fix My Hair to use my details for this purpose.</span>
+          </label>
+        </div>
+        <div class="hp" aria-hidden="true"><label for="website">Leave this field empty</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off" /></div>
+
+        <button type="submit" class="button" id="submit-btn">Book appointment</button>
+      </form>
+    </main>
+
+    <footer class="footer">
+      <div class="upper-footer">
+        <div class="footer-section">
+          <h3>Contact Us</h3>
+          <p>Email: info@billyfixmyhair.com</p>
+          <p>
+            Mobile/Viber/WhatsApp: <br />
+            +63 917 868 6568
+          </p>
+        </div>
+
+        <div class="footer-section">
+          <h3>Location</h3>
+          <p>Studio fix by Alex Carbonell</p>
+          <p>Level 4, Phase I Greenbelt 5, Makati City</p>
+        </div>
+
+        <div class="footer-section">
+          <h3>Follow Us</h3>
+          <ul class="social-links">
+            <li><a href="https://www.facebook.com/billyfixmyhair">Facebook</a></li>
+            <li><a href="https://www.instagram.com/billyfixmyhair">Instagram</a></li>
+            <li><a href="https://www.tiktok.com/@billyfixmyhair">Tiktok</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="lower-footer">
+        <p>&copy; <span id="yr">2026</span> Billy Fix My Hair. All rights reserved. &middot; <a href="privacy.html">Privacy Notice</a></p>
+      </div>
+    </footer>
+    <script src="app.js"></script>
+    <script>
+
+      const form = document.getElementById("booking-form");
+      const errBox = document.getElementById("booking-error");
+      const btn = document.getElementById("submit-btn");
+      const dateInput = document.getElementById("date");
+      const timeSel = document.getElementById("time");
+
+      const t = new Date();
+      dateInput.min = t.getFullYear() + "-" + pad(t.getMonth() + 1, 2) + "-" + pad(t.getDate(), 2);
+
+      function showError(msg) { errBox.textContent = msg; errBox.style.display = "block"; errBox.scrollIntoView({ block: "center" }); }
+
+      function labelTimes(taken, past) {
+        taken = taken || []; past = past || [];
+        [...timeSel.options].forEach(o => {
+          if (!o.value) return;
+          const isTaken = taken.includes(o.value), isPast = past.includes(o.value);
+          o.textContent = fmtTime(o.value) + (isTaken ? " (booked)" : isPast ? " (passed)" : "");
+          o.disabled = isTaken || isPast;
+          if (o.disabled && o.selected) timeSel.value = "";
+        });
+      }
+      async function refreshAvailability() {
+        if (!dateInput.value) return labelTimes([]);
+        const r = await api("/api/availability?date=" + encodeURIComponent(dateInput.value));
+        labelTimes(r.ok ? r.data.taken : [], r.ok ? r.data.past : []);
+      }
+      dateInput.addEventListener("change", refreshAvailability);
+      labelTimes([]);
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errBox.style.display = "none";
+        const g = id => document.getElementById(id).value.trim();
+        const payload = {
+          name: g("name"), email: g("email"), phone: g("phone"), service: g("service"),
+          date: g("date"), time: g("time"), notes: g("notes"),
+          consent: document.getElementById("consent").checked,
+          website: g("website")
+        };
+        if (!payload.name || !payload.email || !payload.phone || !payload.service || !payload.date || !payload.time) {
+          return showError("Please fill in all required fields.");
+        }
+        if (!validEmail(payload.email)) return showError("Please enter a valid email address.");
+        if (!payload.consent) return showError("Please agree to the Privacy Notice to continue.");
+
+        btn.disabled = true; btn.textContent = "Booking...";
+        const r = await api("/api/booking", { method: "POST", body: payload });
+        if (r.ok && r.data.ref) {
+          window.location.href = "confirmation.html?ref=" + encodeURIComponent(r.data.ref);
+          return;
+        }
+        btn.disabled = false; btn.textContent = "Book appointment";
+        showError(r.data.error || "Could not save your booking. Please try again.");
+        if (r.status === 409) refreshAvailability();
+      });
+
+    </script>
+  </body>
+</html>
