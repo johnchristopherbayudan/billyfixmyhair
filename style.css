@@ -1050,3 +1050,117 @@ body {
 #manage > h1 {
   margin-bottom: 18px;
 }
+
+/* =========================
+   BOOKING TICKET PASS
+========================= */
+.ticket-pass {
+  border: 2px dashed var(--additional-color);
+  border-radius: 16px;
+  padding: 24px;
+  background-color: var(--accent-color2);
+  color: var(--secondary-color);
+  margin-bottom: 24px;
+  text-align: left;
+}
+
+.ticket-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--additional-color);
+}
+
+.ticket-label {
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--additional-color);
+}
+
+.ticket-code {
+  font-family: monospace;
+  font-size: 24px;
+  font-weight: bold;
+  color: var(--accent-color1);
+}
+
+.ticket-status {
+  background-color: var(--accent-color1);
+  color: var(--accent-color2);
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 20px;
+}
+
+.ticket-details {
+  margin-bottom: 0;
+}
+
+.ticket-venue {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--additional-color);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--secondary-color);
+}
+
+.ticket-venue strong {
+  color: var(--accent-color1);
+}
+
+.ticket-actions {
+  margin-top: 0;
+  justify-content: center;
+}
+
+.ticket-actions .btn-print {
+  background-color: var(--accent-color1);
+  color: var(--accent-color2);
+  border: none;
+  padding: 14px 28px;
+  border-radius: 30px;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: 0.3s;
+}
+
+.ticket-actions .btn-print:hover {
+  background-color: var(--secondary-color);
+  color: var(--primary-color);
+  transform: scale(1.03);
+}
+
+.ticket-note {
+  margin-top: 14px;
+  margin-bottom: 0;
+}
+
+@media print {
+  header.banner,
+  footer.footer,
+  .confirmation-actions,
+  .manage-note {
+    display: none;
+  }
+
+  body,
+  .confirmation-container {
+    background: #ffffff;
+    padding: 0;
+  }
+
+  .confirmation-card {
+    border: 2px solid #292725;
+  }
+}
