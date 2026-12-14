@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Booking Confirmed | Billy Fix My Hair</title>
+    <title>Booking Ticket | Billy Fix My Hair</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -26,7 +26,9 @@
     </header>
 
     <main class="confirmation-container">
-      <div class="confirmation-card" id="confirmation"><p class="subtitle">Loading your booking...</p></div>
+      <div class="confirmation-card" id="confirmation">
+        <p class="subtitle">Loading your booking ticket...</p>
+      </div>
     </main>
 
     <footer class="footer">
@@ -62,7 +64,6 @@
     </footer>
     <script src="app.js"></script>
     <script>
-
       (async () => {
         const ref = new URLSearchParams(location.search).get("ref") || "";
         const box = document.getElementById("confirmation");
@@ -70,35 +71,57 @@
         const b = r.ok ? r.data.booking : null;
 
         if (b) {
+          const ticketNo = `BFMH-${pad(b.id, 5)}`;
           box.innerHTML = `
             <div class="status-icon">&#10004;</div>
-            <h1>Booking Confirmed!</h1>
-            <p class="subtitle">Thank you, <strong>${esc(b.name)}</strong>. Your appointment has been scheduled.</p>
-            <div class="booking-details">
-              <div class="detail-row"><span class="label">Reference ID</span><span class="value">#${pad(b.id, 5)}</span></div>
-              <div class="detail-row"><span class="label">Service</span><span class="value">${esc(b.service)}</span></div>
-              <div class="detail-row"><span class="label">Date</span><span class="value">${fmtDate(b.date)}</span></div>
-              <div class="detail-row"><span class="label">Time</span><span class="value">${fmtTime(b.time)}</span></div>
-              <div class="detail-row"><span class="label">Phone</span><span class="value">${esc(b.phone)}</span></div>
-              <div class="detail-row"><span class="label">Email</span><span class="value">${esc(b.email)}</span></div>
-              ${b.notes ? `<div class="detail-row"><span class="label">Notes</span><span class="value">${esc(b.notes)}</span></div>` : ""}
+            <h1>Booking Confirmed</h1>
+            <p class="subtitle">
+              Thank you, <strong>${esc(b.name)}</strong>. Show this ticket at the salon desk upon arrival.
+            </p>
+
+            <div class="ticket-pass">
+              <div class="ticket-top">
+                <div>
+                  <span class="ticket-label">Ticket Code</span>
+                  <span class="ticket-code">${ticketNo}</span>
+                </div>
+                <span class="ticket-status">Confirmed</span>
+              </div>
+
+              <div class="booking-details ticket-details">
+                <div class="detail-row"><span class="label">Client</span><span class="value">${esc(b.name)}</span></div>
+                <div class="detail-row"><span class="label">Service</span><span class="value">${esc(b.service)}</span></div>
+                <div class="detail-row"><span class="label">Date</span><span class="value">${fmtDate(b.date)}</span></div>
+                <div class="detail-row"><span class="label">Time</span><span class="value">${fmtTime(b.time)}</span></div>
+                <div class="detail-row"><span class="label">Phone</span><span class="value">${esc(b.phone)}</span></div>
+                <div class="detail-row"><span class="label">Email</span><span class="value">${esc(b.email)}</span></div>
+                ${b.notes ? `<div class="detail-row"><span class="label">Notes</span><span class="value">${esc(b.notes)}</span></div>` : ""}
+              </div>
+
+              <div class="ticket-venue">
+                <strong>Salon Location:</strong> Studio fix by Alex Carbonell, Level 4, Phase I Greenbelt 5, Makati City<br />
+                <strong>Salon Contact:</strong> +63 917 868 6568
+              </div>
             </div>
-            <div class="confirmation-actions">
-              <a href="index.html" class="btn-primary">Back to Home</a>
+
+            <div class="confirmation-actions ticket-actions">
+              <button type="button" onclick="window.print()" class="btn-print">Save / Print Ticket</button>
               <a href="manage.html?ref=${encodeURIComponent(ref)}" class="btn-secondary">Reschedule or Cancel</a>
+              <a href="index.html" class="btn-secondary">Back to Home</a>
             </div>
-            <p class="manage-note" style="margin-top:18px">Bookmark this page or use the link in your confirmation email to change your plans later.</p>`;
+            <p class="manage-note ticket-note">
+              Keep this page or check your email for your copy of Ticket <strong>${ticketNo}</strong>.
+            </p>`;
         } else {
           box.innerHTML = `
             <div class="status-icon error">&#9888;</div>
             <h1>Booking Not Found</h1>
-            <p class="subtitle">We couldn't find that booking record.</p>
+            <p class="subtitle">We couldn't find that booking ticket.</p>
             <div class="confirmation-actions">
               <a href="booking.html" class="btn-primary">Book an Appointment</a>
             </div>`;
         }
       })();
-
     </script>
   </body>
 </html>
